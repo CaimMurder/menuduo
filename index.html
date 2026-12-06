@@ -15,13 +15,10 @@
       background-color: #f8fafc;
       -webkit-tap-highlight-color: transparent;
     }
-    .hide-scrollbar::-webkit-scrollbar { display: none; }
-    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="pb-24 text-slate-800">
 
-  <!-- EN-TÊTE FIXE -->
   <header class="sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 shadow-sm">
     <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2">
@@ -30,13 +27,12 @@
           <h1 class="font-bold text-lg leading-tight text-slate-900">MenuDuo</h1>
           <div class="flex items-center gap-1.5 text-xs">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="syncText" class="text-slate-500">Connexion...</span>
+            <span id="syncText" class="text-slate-500">Démarrage...</span>
           </div>
         </div>
       </div>
 
-      <!-- CODE FOYER -->
-      <button onclick="ouvrirModalFoyer()" class="flex items-center gap-1.5 bg-green-50 border border-green-200 text-green-800 px-3 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition">
+      <button type="button" onclick="ouvrirModalFoyer()" class="flex items-center gap-1.5 bg-green-50 border border-green-200 text-green-800 px-3 py-1.5 rounded-full text-xs font-semibold active:scale-95 transition">
         <span>🏠</span>
         <span id="badgeCodeFoyer">DUO-4829</span>
         <span class="text-green-600">✎</span>
@@ -44,35 +40,28 @@
     </div>
   </header>
 
-  <!-- CONTENU PRINCIPAL -->
   <main class="max-w-xl mx-auto px-4 pt-4">
 
-    <!-- ONGLET 1 : PLANNING SEMAINE -->
     <section id="tab-planning" class="space-y-4">
-      <!-- Navigation semaine -->
       <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between">
-        <button onclick="changerSemaine(-1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">◀</button>
+        <button type="button" onclick="changerSemaine(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">◀</button>
         <div class="text-center">
-          <div id="titreSemaine" class="font-bold text-sm text-slate-900">Semaine en cours</div>
+          <div id="titreSemaine" class="font-bold text-sm text-slate-900">Cette semaine</div>
           <div id="sousTitreSemaine" class="text-xs text-slate-500">Lundi à Dimanche</div>
         </div>
-        <button onclick="changerSemaine(1)" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">▶</button>
+        <button type="button" onclick="changerSemaine(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">▶</button>
       </div>
 
-      <!-- Bouton envoyer toute la semaine aux courses -->
       <div class="flex justify-end">
-        <button onclick="toutEnvoyerAuxCourses()" class="text-xs bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+        <button type="button" onclick="toutEnvoyerAuxCourses()" class="text-xs bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
           🛒 Ajouter tous les ingrédients de la semaine
         </button>
       </div>
 
-      <!-- Liste des 7 jours -->
       <div id="listeJours" class="space-y-3"></div>
     </section>
 
-    <!-- ONGLET 2 : LISTE DE COURSES -->
     <section id="tab-courses" class="hidden space-y-4">
-      <!-- Ajout rapide d'un article -->
       <form onsubmit="ajouterArticleManuel(event)" class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
         <div class="flex gap-2">
           <input id="inputArticle" type="text" placeholder="Ex: 500g de tomates, lait..." class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-green-500" required />
@@ -89,19 +78,16 @@
         </button>
       </form>
 
-      <!-- Actions liste -->
       <div class="flex items-center justify-between text-xs text-slate-500 px-1">
         <span id="compteurCourses">0 article</span>
-        <button onclick="supprimerCoches()" class="text-red-600 font-semibold hover:underline">
+        <button type="button" onclick="supprimerCoches()" class="text-red-600 font-semibold hover:underline">
           Supprimer les articles cochés
         </button>
       </div>
 
-      <!-- Liste par rayons -->
       <div id="conteneurCourses" class="space-y-3"></div>
     </section>
 
-    <!-- ONGLET 3 : ASSISTANT RECETTES & IDÉES -->
     <section id="tab-ia" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex items-center gap-2">
@@ -121,7 +107,7 @@
           <button type="button" onclick="genererIdees('budget')" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-green-100 hover:text-green-800">💶 Petit budget</button>
         </div>
 
-        <button onclick="genererIdees()" class="w-full bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm active:scale-95 transition">
+        <button type="button" onclick="genererIdees()" class="w-full bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm shadow-sm active:scale-95 transition">
           ✨ Proposer 3 idées de repas
         </button>
       </div>
@@ -131,30 +117,28 @@
 
   </main>
 
-  <!-- BARRE DE NAVIGATION BASSE -->
   <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30">
     <div class="max-w-xl mx-auto grid grid-cols-3 text-center py-2">
-      <button onclick="changerOnglet('planning')" id="nav-planning" class="flex flex-col items-center gap-0.5 text-green-600 font-bold">
+      <button type="button" onclick="changerOnglet('planning')" id="nav-planning" class="flex flex-col items-center gap-0.5 text-green-600 font-bold">
         <span class="text-xl">📅</span>
         <span class="text-xs">Planning</span>
       </button>
-      <button onclick="changerOnglet('courses')" id="nav-courses" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium relative">
+      <button type="button" onclick="changerOnglet('courses')" id="nav-courses" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium">
         <span class="text-xl">🛒</span>
         <span class="text-xs">Courses</span>
       </button>
-      <button onclick="changerOnglet('ia')" id="nav-ia" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium">
+      <button type="button" onclick="changerOnglet('ia')" id="nav-ia" class="flex flex-col items-center gap-0.5 text-slate-500 font-medium">
         <span class="text-xl">✨</span>
         <span class="text-xs">Idées Chef</span>
       </button>
     </div>
   </nav>
 
-  <!-- MODAL ÉDITION D'UN REPAS -->
   <div id="modalRepas" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex justify-between items-center">
         <h3 id="modalRepasTitre" class="font-bold text-base">Modifier le repas</h3>
-        <button onclick="fermerModalRepas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+        <button type="button" onclick="fermerModalRepas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
       </div>
 
       <div>
@@ -173,41 +157,419 @@
       </div>
 
       <div class="flex gap-2 pt-2">
-        <button onclick="supprimerRepasActuel()" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">Vider</button>
-        <button onclick="sauvegarderRepasActuel(true)" class="flex-1 px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-semibold">Enregistrer + Courses</button>
-        <button onclick="sauvegarderRepasActuel(false)" class="flex-1 px-3 py-2 rounded-xl bg-green-600 text-white text-xs font-semibold">Enregistrer</button>
+        <button type="button" onclick="supprimerRepasActuel()" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">Vider</button>
+        <button type="button" onclick="sauvegarderRepasActuel(true)" class="flex-1 px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-semibold">Enregistrer + Courses</button>
+        <button type="button" onclick="sauvegarderRepasActuel(false)" class="flex-1 px-3 py-2 rounded-xl bg-green-600 text-white text-xs font-semibold">Enregistrer</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL CODE FOYER -->
   <div id="modalFoyer" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-xl">
       <div class="flex justify-between items-center">
         <h3 class="font-bold text-base">🏠 Partage à deux (Code Foyer)</h3>
-        <button onclick="fermerModalFoyer()" class="text-slate-400 text-xl font-bold">✕</button>
+        <button type="button" onclick="fermerModalFoyer()" class="text-slate-400 text-xl font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-600">
         Entrez exactement le <strong>même code</strong> sur votre téléphone et celui de votre compagne pour synchroniser votre planning et vos courses en direct.
       </p>
       <input id="inputCodeFoyer" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-center font-bold uppercase tracking-wider text-base" placeholder="EX: DUO-4829" />
-      <button onclick="validerCodeFoyer()" class="w-full bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm">
+      <button type="button" onclick="validerCodeFoyer()" class="w-full bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm">
         Connecter ce foyer
       </button>
     </div>
   </div>
 
-  <!-- LOGIQUE FIREBASE + APPLICATION -->
+  <script>
+    const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+    const CATALOGUE_RECETTES = [
+      { titre: "Poulet curry & lait de coco", tags: ["rapide"], ingredients: ["2 blancs de poulet", "riz basmati", "lait de coco", "pâte de curry"], note: "15 min à la poêle" },
+      { titre: "Galettes de pommes de terre & courgettes", tags: ["vege", "budget"], ingredients: ["pommes de terre", "courgette", "œufs", "gruyère râpé"], note: "Râper, mélanger et dorer à la poêle" },
+      { titre: "Pâtes carbonara à la française", tags: ["rapide", "budget"], ingredients: ["spaghetti", "lardons", "crème fraîche", "œufs", "gruyère râpé"], note: "Prêt en 12 min" },
+      { titre: "Courge butternut farcie au fromage", tags: ["vege"], ingredients: ["courge butternut", "champignons", "crème fraîche", "gruyère râpé"], note: "35 min au four à 190°C" },
+      { titre: "Ramen express maison", tags: ["rapide", "budget"], ingredients: ["nouilles ramen", "bouillon de volaille", "œufs", "champignons"], note: "15 min top chrono" },
+      { titre: "Pavés de saumon, riz & haricots verts", tags: ["rapide"], ingredients: ["2 pavés de saumon", "riz", "haricots verts", "citron"], note: "Cuisson 12 min" },
+      { titre: "Omelette complète champignons & fromage", tags: ["rapide", "vege", "budget"], ingredients: ["5 œufs", "champignons de Paris", "gruyère râpé", "salade verte"], note: "10 min" },
+      { titre: "Chili sin carne aux haricots rouges", tags: ["vege", "budget"], ingredients: ["haricots rouges", "pulpe de tomate", "maïs", "oignon", "riz"], note: "20 min mijoté" },
+      { titre: "Escalopes de dinde à la crème & champignons", tags: ["rapide"], ingredients: ["2 escalopes de dinde", "champignons", "crème fraîche", "pâtes"], note: "15 min" }
+    ];
+
+    let codeFoyer = localStorage.getItem("menuduo_code") || "DUO-4829";
+    let decalageSemaine = 0;
+    let donnees = { planning: {}, courses: [] };
+    let editionEnCours = null;
+    let dernieresSuggestions = [];
+    let sauvegardeDistanteFn = null;
+
+    function setStatutSync(etat, texte) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      if (!dot || !label) return;
+      dot.className = "w-2 h-2 rounded-full " + (
+        etat === "ok" ? "bg-green-500" :
+        etat === "err" ? "bg-red-500" : "bg-amber-400"
+      );
+      label.textContent = texte;
+    }
+
+    function getCleSemaine(offset = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffLundi = now.getDate() - day + (day === 0 ? -6 : 1) + (offset * 7);
+      const lundi = new Date(now.getFullYear(), now.getMonth(), diffLundi);
+      const y = lundi.getFullYear();
+      const m = String(lundi.getMonth() + 1).padStart(2, "0");
+      const d = String(lundi.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formaterDatesSemaine(offset) {
+      const [y, m, d] = getCleSemaine(offset).split("-").map(Number);
+      const lundi = new Date(y, m - 1, d);
+      const dimanche = new Date(y, m - 1, d + 6);
+      const opts = { day: "numeric", month: "short" };
+      return `Du ${lundi.toLocaleDateString("fr-FR", opts)} au ${dimanche.toLocaleDateString("fr-FR", opts)}`;
+    }
+
+    function afficherPlanning() {
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      document.getElementById("titreSemaine").textContent =
+        decalageSemaine === 0 ? "Cette semaine" :
+        decalageSemaine === 1 ? "Semaine prochaine" :
+        decalageSemaine === -1 ? "Semaine dernière" : `Semaine (${decalageSemaine > 0 ? "+" : ""}${decalageSemaine})`;
+      document.getElementById("sousTitreSemaine").textContent = formaterDatesSemaine(decalageSemaine);
+
+      const semaineData = donnees.planning[cleSemaine] || {};
+      const conteneur = document.getElementById("listeJours");
+      conteneur.innerHTML = "";
+
+      JOURS.forEach((jour, idx) => {
+        const repasMidi = semaineData[`${idx}_midi`];
+        const repasSoir = semaineData[`${idx}_soir`];
+        const carte = document.createElement("div");
+        carte.className = "bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5";
+        carte.innerHTML = `
+          <div class="font-bold text-sm text-slate-900">${jour}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${rendreCreneau(idx, "midi", "☀️ Midi", repasMidi)}
+            ${rendreCreneau(idx, "soir", "🌙 Soir", repasSoir)}
+          </div>
+        `;
+        conteneur.appendChild(carte);
+      });
+    }
+
+    function rendreCreneau(jourIdx, moment, label, repas) {
+      if (repas && repas.nom) {
+        return `
+          <div onclick="ouvrirModalRepas(${jourIdx}, '${moment}')" class="p-2.5 rounded-xl bg-green-50/70 border border-green-200 cursor-pointer">
+            <div class="text-[11px] font-bold text-green-700 uppercase">${label}</div>
+            <div class="font-semibold text-sm text-slate-900 mt-0.5">${repas.nom}</div>
+            ${repas.note ? `<div class="text-xs text-slate-500 mt-0.5">${repas.note}</div>` : ""}
+          </div>
+        `;
+      }
+      return `
+        <div onclick="ouvrirModalRepas(${jourIdx}, '${moment}')" class="p-2.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 cursor-pointer">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase">${label}</div>
+          <div class="text-xs text-slate-400 mt-0.5">+ Ajouter un repas</div>
+        </div>
+      `;
+    }
+
+    function devinerRayon(nom) {
+      const n = nom.toLowerCase();
+      if (/tomate|courgette|carotte|salade|pomme|banane|oignon|ail|citron|butternut|haricot vert|champignon|patate|pomme de terre|poivron/.test(n)) return "Fruits & Légumes";
+      if (/lait|fromage|gruyère|crème|beurre|yaourt|œuf|oeuf/.test(n)) return "Frais";
+      if (/poulet|dinde|saumon|viande|steak|lardon|jambon|poisson|thon|bœuf|porc/.test(n)) return "Viandes & Poissons";
+      if (/pâte|riz|spaghetti|nouille|huile|farine|sucre|sel|curry|bouillon|maïs|haricot rouge|coco/.test(n)) return "Épicerie";
+      return "Autre";
+    }
+
+    function ajouterIngredientsAuxCourses(listeTexte) {
+      if (!listeTexte) return;
+      const morceaux = listeTexte.split(",").map(s => s.trim()).filter(Boolean);
+      morceaux.forEach(item => {
+        const existe = donnees.courses.some(c => c.nom.toLowerCase() === item.toLowerCase() && !c.coche);
+        if (!existe) {
+          donnees.courses.push({
+            id: Date.now() + Math.random(),
+            nom: item,
+            rayon: devinerRayon(item),
+            coche: false
+          });
+        }
+      });
+    }
+
+    function afficherCourses() {
+      const conteneur = document.getElementById("conteneurCourses");
+      const compteur = document.getElementById("compteurCourses");
+      const restants = donnees.courses.filter(c => !c.coche).length;
+      compteur.textContent = `${restants} à acheter / ${donnees.courses.length} total`;
+
+      if (donnees.courses.length === 0) {
+        conteneur.innerHTML = `<div class="text-center text-sm text-slate-400 py-8 bg-white rounded-2xl border border-slate-200">Votre liste de courses partagée est vide.</div>`;
+        return;
+      }
+
+      const rayons = ["Fruits & Légumes", "Frais", "Viandes & Poissons", "Épicerie", "Autre"];
+      conteneur.innerHTML = "";
+
+      rayons.forEach(rayon => {
+        const articles = donnees.courses.filter(c => c.rayon === rayon);
+        if (articles.length === 0) return;
+
+        const bloc = document.createElement("div");
+        bloc.className = "bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-1.5";
+        bloc.innerHTML = `<div class="text-xs font-bold text-slate-500 uppercase px-1">${rayon}</div>`;
+
+        articles.forEach(art => {
+          const ligne = document.createElement("div");
+          ligne.onclick = () => basculerArticle(art.id);
+          ligne.className = `flex items-center justify-between p-2 rounded-xl cursor-pointer ${art.coche ? "bg-slate-50 text-slate-400 line-through" : "hover:bg-green-50/50"}`;
+          ligne.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${art.coche ? "checked" : ""} class="w-4 h-4 accent-green-600 rounded" />
+              <span class="text-sm font-medium">${art.nom}</span>
+            </div>
+          `;
+          bloc.appendChild(ligne);
+        });
+
+        conteneur.appendChild(bloc);
+      });
+    }
+
+    async function enregistrerTout() {
+      localStorage.setItem("menuduo_backup_" + codeFoyer, JSON.stringify(donnees));
+      if (typeof sauvegardeDistanteFn === "function") {
+        await sauvegardeDistanteFn(codeFoyer, donnees);
+      }
+    }
+
+    function changerOnglet(onglet) {
+      ["planning", "courses", "ia"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== onglet);
+        const nav = document.getElementById(`nav-${id}`);
+        nav.className = id === onglet
+          ? "flex flex-col items-center gap-0.5 text-green-600 font-bold"
+          : "flex flex-col items-center gap-0.5 text-slate-500 font-medium";
+      });
+    }
+
+    function changerSemaine(delta) {
+      decalageSemaine += delta;
+      afficherPlanning();
+    }
+
+    function ouvrirModalRepas(jourIdx, moment) {
+      editionEnCours = { jourIdx, moment };
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const repas = (donnees.planning[cleSemaine] || {})[`${jourIdx}_${moment}`] || {};
+
+      document.getElementById("modalRepasTitre").textContent = `${JOURS[jourIdx]} — ${moment === "midi" ? "Midi" : "Soir"}`;
+      document.getElementById("editPlatNom").value = repas.nom || "";
+      document.getElementById("editPlatIngredients").value = repas.ingredients || "";
+      document.getElementById("editPlatNote").value = repas.note || "";
+
+      const modal = document.getElementById("modalRepas");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fermerModalRepas() {
+      const modal = document.getElementById("modalRepas");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    async function sauvegarderRepasActuel(avecCourses) {
+      if (!editionEnCours) return;
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      if (!donnees.planning[cleSemaine]) donnees.planning[cleSemaine] = {};
+
+      const nom = document.getElementById("editPlatNom").value.trim();
+      const ingredients = document.getElementById("editPlatIngredients").value.trim();
+      const note = document.getElementById("editPlatNote").value.trim();
+      const cleSlot = `${editionEnCours.jourIdx}_${editionEnCours.moment}`;
+
+      if (nom) {
+        donnees.planning[cleSemaine][cleSlot] = { nom, ingredients, note };
+        if (avecCourses && ingredients) {
+          ajouterIngredientsAuxCourses(ingredients);
+        }
+      } else {
+        delete donnees.planning[cleSemaine][cleSlot];
+      }
+
+      fermerModalRepas();
+      afficherPlanning();
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    async function supprimerRepasActuel() {
+      document.getElementById("editPlatNom").value = "";
+      await sauvegarderRepasActuel(false);
+    }
+
+    async function toutEnvoyerAuxCourses() {
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const semaineData = donnees.planning[cleSemaine] || {};
+      let ajouts = 0;
+      Object.values(semaineData).forEach(repas => {
+        if (repas && repas.ingredients) {
+          ajouterIngredientsAuxCourses(repas.ingredients);
+          ajouts++;
+        }
+      });
+      if (ajouts > 0) {
+        afficherCourses();
+        await enregistrerTout();
+        changerOnglet("courses");
+      } else {
+        alert("Aucun ingrédient renseigné dans les repas de cette semaine.");
+      }
+    }
+
+    async function ajouterArticleManuel(e) {
+      e.preventDefault();
+      const input = document.getElementById("inputArticle");
+      const rayon = document.getElementById("selectRayon").value;
+      const nom = input.value.trim();
+      if (!nom) return;
+
+      donnees.courses.push({
+        id: Date.now() + Math.random(),
+        nom,
+        rayon,
+        coche: false
+      });
+      input.value = "";
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    async function basculerArticle(id) {
+      const art = donnees.courses.find(c => c.id === id);
+      if (art) {
+        art.coche = !art.coche;
+        afficherCourses();
+        await enregistrerTout();
+      }
+    }
+
+    async function supprimerCoches() {
+      donnees.courses = donnees.courses.filter(c => !c.coche);
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    function ouvrirModalFoyer() {
+      document.getElementById("inputCodeFoyer").value = codeFoyer;
+      const modal = document.getElementById("modalFoyer");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function fermerModalFoyer() {
+      const modal = document.getElementById("modalFoyer");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function validerCodeFoyer() {
+      const val = document.getElementById("inputCodeFoyer").value.trim().toUpperCase();
+      if (!val) return;
+      codeFoyer = val;
+      localStorage.setItem("menuduo_code", codeFoyer);
+      document.getElementById("badgeCodeFoyer").textContent = codeFoyer;
+      fermerModalFoyer();
+      if (typeof window.reconnecterFirebase === "function") {
+        window.reconnecterFirebase(codeFoyer);
+      }
+    }
+
+    function genererIdees(filtre = "tout") {
+      const frigo = document.getElementById("inputFrigo").value.toLowerCase().trim();
+      let pool = [...CATALOGUE_RECETTES];
+
+      if (filtre !== "tout") {
+        pool = pool.filter(r => r.tags.includes(filtre));
+      }
+      if (frigo) {
+        const mots = frigo.split(/[\s,]+/).filter(Boolean);
+        const correspondances = pool.filter(r =>
+          mots.some(m => r.titre.toLowerCase().includes(m) || r.ingredients.some(i => i.toLowerCase().includes(m)))
+        );
+        if (correspondances.length > 0) pool = correspondances;
+      }
+
+      pool.sort(() => Math.random() - 0.5);
+      dernieresSuggestions = pool.slice(0, 3);
+      const conteneur = document.getElementById("resultatsIA");
+      conteneur.innerHTML = "";
+
+      dernieresSuggestions.forEach((recette, idx) => {
+        const div = document.createElement("div");
+        div.className = "bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2";
+        div.innerHTML = `
+          <div class="font-bold text-sm text-slate-900">${recette.titre}</div>
+          <div class="text-xs text-slate-500">⏱ ${recette.note}</div>
+          <div class="text-xs text-slate-600 bg-slate-50 p-2 rounded-lg">
+            <strong>Ingrédients :</strong> ${recette.ingredients.join(", ")}
+          </div>
+          <div class="flex gap-2 pt-1">
+            <select id="choixJour_${idx}" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-xs">
+              ${JOURS.map((j, i) => `<option value="${i}_midi">${j} Midi</option><option value="${i}_soir">${j} Soir</option>`).join("")}
+            </select>
+            <button type="button" onclick="planifierSuggestion(${idx})" class="bg-green-600 text-white text-xs font-semibold px-3 py-1.5 rounded-xl">
+              + Planifier
+            </button>
+          </div>
+        `;
+        conteneur.appendChild(div);
+      });
+    }
+
+    async function planifierSuggestion(idx) {
+      const recette = dernieresSuggestions[idx];
+      if (!recette) return;
+      const slot = document.getElementById(`choixJour_${idx}`).value;
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      if (!donnees.planning[cleSemaine]) donnees.planning[cleSemaine] = {};
+      donnees.planning[cleSemaine][slot] = {
+        nom: recette.titre,
+        ingredients: recette.ingredients.join(", "),
+        note: recette.note
+      };
+      ajouterIngredientsAuxCourses(recette.ingredients.join(", "));
+      afficherPlanning();
+      afficherCourses();
+      await enregistrerTout();
+      changerOnglet("planning");
+    }
+
+    // Affichage immédiat de l'interface au chargement
+    document.getElementById("badgeCodeFoyer").textContent = codeFoyer;
+    const backupLocal = localStorage.getItem("menuduo_backup_" + codeFoyer);
+    if (backupLocal) {
+      try {
+        const parsed = JSON.parse(backupLocal);
+        donnees.planning = parsed.planning || {};
+        donnees.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
+      } catch (e) {}
+    }
+    afficherPlanning();
+    afficherCourses();
+    genererIdees("tout");
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 
-    // Configuration Firebase de ton projet menuduo-foyer
     const firebaseConfig = {
       apiKey: "AIzaSyC3WbhLsYLqzxyoGaoeEbZdN7LiU6fN-2E",
       authDomain: "menuduo-foyer.firebaseapp.com",
@@ -217,19 +579,51 @@
       appId: "1:214461744876:web:6802e4290cc39fe7b387c9"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-
-    // État global de l'application
-    let codeFoyer = localStorage.getItem("menuduo_code") || "DUO-4829";
-    let decalageSemaine = 0;
-    let donnees = { planning: {}, courses: [] };
     let unsubscribe = null;
-    let editionEnCours = null;
 
-    const JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+    try {
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
 
-    // Base de recettes intégrée pour l'assistant
-    const CATALOGUE_RECETTES = [
-      { titre: "Poulet curry & lait de coco", tags: ["rapide"], ingredients: ["2 blancs de poulet", "riz basmati", "lait de coco", "pâte de curry"], note: "15 min à la poêle" },
-      { titre: "Galettes de pommes de terre & courgettes", tags: ["vege", "budget"], ingredients: ["pommes de terre", "courgette", "œufs", "gruyère râpé"],
+      sauvegardeDistanteFn = async (code, dataObj) => {
+        setStatutSync("wait", "Enregistrement...");
+        try {
+          await setDoc(doc(db, "foyers", code), {
+            planning: dataObj.planning,
+            courses: dataObj.courses,
+            updatedAt: Date.now()
+          }, { merge: true });
+          setStatutSync("ok", "Synchronisé en direct");
+        } catch (err) {
+          console.error(err);
+          setStatutSync("err", "Règles Firestore à vérifier");
+        }
+      };
+
+      window.reconnecterFirebase = (code) => {
+        if (unsubscribe) unsubscribe();
+        setStatutSync("wait", "Connexion...");
+        unsubscribe = onSnapshot(doc(db, "foyers", code), (snap) => {
+          if (snap.exists()) {
+            const d = snap.data();
+            donnees.planning = d.planning || {};
+            donnees.courses = Array.isArray(d.courses) ? d.courses : [];
+            localStorage.setItem("menuduo_backup_" + code, JSON.stringify(donnees));
+            afficherPlanning();
+            afficherCourses();
+          }
+          setStatutSync("ok", "Synchronisé en direct");
+        }, (err) => {
+          console.error(err);
+          setStatutSync("err", "Connexion locale (Firestore bloqué)");
+        });
+      };
+
+      window.reconnecterFirebase(codeFoyer);
+    } catch (e) {
+      console.error(e);
+      setStatutSync("err", "Mode local");
+    }
+  </script>
+</body>
+</html>
