@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>MenuDuo — Planning & Courses à deux</title>
   <meta name="theme-color" content="#16a34a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -60,7 +63,10 @@
       <div class="flex items-center gap-2">
         <span class="text-2xl">🥗</span>
         <div>
-          <h1 class="font-bold text-lg leading-tight text-slate-900">MenuDuo</h1>
+          <div class="flex items-center gap-1.5">
+            <h1 class="font-bold text-lg leading-tight text-slate-900">MenuDuo</h1>
+            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">v1.4</span>
+          </div>
           <div class="flex items-center gap-1.5 text-xs">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
             <span id="syncText" class="text-slate-500">En attente...</span>
@@ -206,8 +212,8 @@
         <input id="editPlatNote" type="text" placeholder="Ex: 15 min à la poêle" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm" />
       </div>
 
-      <div class="flex gap-2 pt-2">
-        <button type="button" onclick="supprimerRepasActuel()" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 text-xs font-semibold">Vider</button>
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button type="button" onclick="effacerRepasComplet()" class="px-3 py-2 rounded-xl bg-red-50 text-red-600 border border-red-200 text-xs font-semibold">🗑 Effacer le repas</button>
         <button type="button" onclick="sauvegarderRepasActuel(true)" class="flex-1 px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-semibold">Enregistrer + Courses</button>
         <button type="button" onclick="sauvegarderRepasActuel(false)" class="flex-1 px-3 py-2 rounded-xl bg-green-600 text-white text-xs font-semibold">Enregistrer</button>
       </div>
@@ -606,7 +612,7 @@
           ajouterIngredientsAuxCourses(ingredients);
         }
       } else {
-        delete donnees.planning[cleSemaine][cleSlot];
+        donnees.planning[cleSemaine][cleSlot] = null;
       }
 
       fermerModalRepas();
@@ -615,9 +621,21 @@
       await enregistrerTout();
     }
 
-    async function supprimerRepasActuel() {
+    async function effacerRepasComplet() {
+      if (!editionEnCours) return;
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const cleSlot = `${editionEnCours.jourIdx}_${editionEnCours.moment}`;
+
       document.getElementById("editPlatNom").value = "";
-      await sauvegarderRepasActuel(false);
+      document.getElementById("editPlatIngredients").value = "";
+      document.getElementById("editPlatNote").value = "";
+
+      if (!donnees.planning[cleSemaine]) donnees.planning[cleSemaine] = {};
+      donnees.planning[cleSemaine][cleSlot] = null;
+
+      fermerModalRepas();
+      afficherPlanning();
+      await enregistrerTout();
     }
 
     async function toutEnvoyerAuxCourses() {
