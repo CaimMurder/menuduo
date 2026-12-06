@@ -65,7 +65,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-lg leading-tight text-slate-900">MenuDuo</h1>
-            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">v1.6</span>
+            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">v1.7</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -88,18 +88,19 @@
   </header>
 
   <!-- CONTENU PRINCIPAL -->
-  <main class="max-w-xl mx-auto px-4 pt-4">
+  <main class="max-w-xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- SÉLECTEUR DE SEMAINE COMMUN À TOUS LES ONGLETS -->
+    <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between">
+      <button type="button" onclick="changerSemaine(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">◀</button>
+      <div class="text-center">
+        <div id="titreSemaine" class="font-bold text-sm text-slate-900">Cette semaine</div>
+        <div id="sousTitreSemaine" class="text-xs text-slate-500">Lundi à Dimanche</div>
+      </div>
+      <button type="button" onclick="changerSemaine(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">▶</button>
+    </div>
 
     <section id="tab-planning" class="space-y-4">
-      <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm flex items-center justify-between">
-        <button type="button" onclick="changerSemaine(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">◀</button>
-        <div class="text-center">
-          <div id="titreSemaine" class="font-bold text-sm text-slate-900">Cette semaine</div>
-          <div id="sousTitreSemaine" class="text-xs text-slate-500">Lundi à Dimanche</div>
-        </div>
-        <button type="button" onclick="changerSemaine(1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">▶</button>
-      </div>
-
       <div class="flex justify-end">
         <button type="button" onclick="toutEnvoyerAuxCourses()" class="text-xs bg-emerald-600 text-white font-semibold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
           🛒 Ajouter tous les ingrédients de la semaine
@@ -122,7 +123,7 @@
           </select>
         </div>
         <button type="submit" class="w-full bg-green-600 text-white font-semibold py-2 rounded-xl text-sm active:scale-95 transition">
-          + Ajouter à la liste partagée
+          + Ajouter à la liste de cette semaine
         </button>
       </form>
 
@@ -148,7 +149,7 @@
           <span class="text-2xl">👨‍🍳</span>
           <div>
             <h2 class="font-bold text-base">Assistant Idées Repas</h2>
-            <p class="text-xs text-slate-500">Trouve des idées pour 2 personnes selon vos envies ou le frigo.</p>
+            <p class="text-xs text-slate-500">Trouve des idées pour 2 personnes et planifie-les sur la semaine sélectionnée.</p>
           </div>
         </div>
 
@@ -197,9 +198,11 @@
         <button type="button" onclick="fermerModalRepas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
       </div>
 
-      <div id="zoneHistoriquePlats" class="hidden space-y-1.5 bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5">
-        <div class="text-[11px] font-bold text-amber-900 uppercase">💡 Vos plats enregistrés (cliquer pour remplir)</div>
-        <div id="listeHistoriquePlats" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
+      <div id="zoneSelectHistoriquePlats" class="hidden">
+        <label class="block text-xs font-semibold text-slate-600 mb-1">💡 Choisir un plat déjà enregistré</label>
+        <select id="selectHistoriquePlats" onchange="appliquerPlatHistorique(this.value)" class="w-full bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-green-600">
+          <option value="">-- Sélectionner un classique --</option>
+        </select>
       </div>
 
       <div>
@@ -233,7 +236,7 @@
         <button type="button" onclick="fermerModalFoyer()" class="text-slate-400 text-xl font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-600">
-        Entrez exactement le <strong>même code</strong> sur votre appareil et celui de votre compagne pour synchroniser votre planning et vos courses en direct.
+        Entrez exactement le <strong>même code</strong> sur votre appareil et celui de votre compagne pour synchroniser votre planning et vos courses en direct. Chaque code possède son propre espace isolé.
       </p>
       <input id="inputCodeFoyer" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-center font-bold uppercase tracking-wider text-base" placeholder="EX: DUO-4829" />
       <button type="button" onclick="validerCodeFoyer()" class="w-full bg-green-600 text-white font-semibold py-2.5 rounded-xl text-sm">
@@ -256,7 +259,7 @@
       { titre: "Escalopes de dinde à la crème & champignons", tags: ["rapide"], ingredients: ["2 escalopes de dinde", "champignons", "crème fraîche", "pâtes"], note: "15 min" }
     ];
 
-    let codeFoyer = localStorage.getItem("menuduo_code") || "DUO-4829";
+    let codeFoyer = (localStorage.getItem("menuduo_code") || "DUO-4829").toUpperCase();
     let decalageSemaine = 0;
     let donnees = { planning: {}, courses: [], historiqueCourses: [], historiquePlats: [] };
     let editionEnCours = null;
@@ -296,6 +299,25 @@
       return `Du ${lundi.toLocaleDateString("fr-FR", opts)} au ${dimanche.toLocaleDateString("fr-FR", opts)}`;
     }
 
+    function normaliserDonnees(raw) {
+      const semaineCourante = getCleSemaine(0);
+      const coursesBrutes = Array.isArray(raw && raw.courses) ? raw.courses : [];
+      const coursesNormalisees = coursesBrutes.map(c => ({
+        ...c,
+        semaine: c && c.semaine ? c.semaine : semaineCourante
+      }));
+      return {
+        planning: (raw && raw.planning) || {},
+        courses: coursesNormalisees,
+        historiqueCourses: Array.isArray(raw && raw.historiqueCourses) ? raw.historiqueCourses : [],
+        historiquePlats: Array.isArray(raw && raw.historiquePlats) ? raw.historiquePlats : []
+      };
+    }
+
+    function getCoursesSemaine(cleSemaine) {
+      return donnees.courses.filter(c => (c.semaine || getCleSemaine(0)) === cleSemaine);
+    }
+
     function enregistrerPlatDansHistorique(nom, ingredients = "", note = "") {
       const propreNom = (nom || "").trim();
       if (!propreNom) return;
@@ -317,32 +339,26 @@
       donnees.historiquePlats = donnees.historiquePlats.slice(0, 40);
     }
 
-    function afficherSuggestionsHistoriquePlats() {
-      const zone = document.getElementById("zoneHistoriquePlats");
-      const liste = document.getElementById("listeHistoriquePlats");
-      if (!zone || !liste) return;
+    function remplirSelectHistoriquePlats() {
+      const zone = document.getElementById("zoneSelectHistoriquePlats");
+      const select = document.getElementById("selectHistoriquePlats");
+      if (!zone || !select) return;
 
       const plats = Array.isArray(donnees.historiquePlats) ? donnees.historiquePlats : [];
       if (plats.length === 0) {
         zone.classList.add("hidden");
-        liste.innerHTML = "";
+        select.innerHTML = `<option value="">-- Sélectionner un classique --</option>`;
         return;
       }
 
       zone.classList.remove("hidden");
-      liste.innerHTML = "";
-
-      plats.forEach((plat, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.onclick = () => appliquerPlatHistorique(idx);
-        btn.className = "bg-white hover:bg-amber-100 text-slate-800 border border-amber-300/80 rounded-full px-2.5 py-1 text-xs font-medium transition active:scale-95";
-        btn.textContent = plat.nom;
-        liste.appendChild(btn);
-      });
+      select.innerHTML = `<option value="">-- Sélectionner un classique (${plats.length}) --</option>` +
+        plats.map((plat, idx) => `<option value="${idx}">${plat.nom}</option>`).join("");
     }
 
-    function appliquerPlatHistorique(idx) {
+    function appliquerPlatHistorique(valeurIdx) {
+      if (valeurIdx === "" || valeurIdx === null || valeurIdx === undefined) return;
+      const idx = Number(valeurIdx);
       const plats = Array.isArray(donnees.historiquePlats) ? donnees.historiquePlats : [];
       const plat = plats[idx];
       if (!plat) return;
@@ -352,14 +368,17 @@
       document.getElementById("editPlatNote").value = plat.note || "";
     }
 
-    function afficherPlanning() {
-      const cleSemaine = getCleSemaine(decalageSemaine);
+    function afficherEnteteSemaine() {
       document.getElementById("titreSemaine").textContent =
         decalageSemaine === 0 ? "Cette semaine" :
         decalageSemaine === 1 ? "Semaine prochaine" :
         decalageSemaine === -1 ? "Semaine dernière" : `Semaine (${decalageSemaine > 0 ? "+" : ""}${decalageSemaine})`;
       document.getElementById("sousTitreSemaine").textContent = formaterDatesSemaine(decalageSemaine);
+    }
 
+    function afficherPlanning() {
+      afficherEnteteSemaine();
+      const cleSemaine = getCleSemaine(decalageSemaine);
       const semaineData = donnees.planning[cleSemaine] || {};
       const conteneur = document.getElementById("listeJours");
       conteneur.innerHTML = "";
@@ -407,7 +426,7 @@
       return "Autre";
     }
 
-    function ajouterIngredientsAuxCourses(listeTexte, sourceLabel = "Ajout manuel") {
+    function ajouterIngredientsAuxCourses(listeTexte, sourceLabel = "Ajout manuel", cleSemaine = getCleSemaine(decalageSemaine)) {
       if (!listeTexte) return;
       const morceaux = listeTexte.split(",").map(s => s.trim()).filter(Boolean);
       morceaux.forEach(item => {
@@ -416,6 +435,7 @@
           nom: item,
           rayon: devinerRayon(item),
           source: sourceLabel,
+          semaine: cleSemaine,
           coche: false
         });
       });
@@ -455,14 +475,18 @@
     }
 
     function afficherCourses() {
+      afficherEnteteSemaine();
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const coursesSemaine = getCoursesSemaine(cleSemaine);
+
       const conteneur = document.getElementById("conteneurCourses");
       const compteur = document.getElementById("compteurCourses");
-      const groupesTous = grouperArticles(donnees.courses);
+      const groupesTous = grouperArticles(coursesSemaine);
       const restantsGroupes = groupesTous.filter(g => !g.coche).length;
       compteur.textContent = `${restantsGroupes} à acheter / ${groupesTous.length} ligne${groupesTous.length > 1 ? "s" : ""}`;
 
       if (groupesTous.length === 0) {
-        conteneur.innerHTML = `<div class="text-center text-sm text-slate-400 py-8 bg-white rounded-2xl border border-slate-200">Votre liste de courses partagée est vide.</div>`;
+        conteneur.innerHTML = `<div class="text-center text-sm text-slate-400 py-8 bg-white rounded-2xl border border-slate-200">Aucune course enregistrée pour cette semaine.</div>`;
       } else {
         const rayons = ["Fruits & Légumes", "Frais", "Viandes & Poissons", "Épicerie", "Autre"];
         conteneur.innerHTML = "";
@@ -547,7 +571,8 @@
     }
 
     function formaterListeTexte() {
-      const groupesAAcheter = grouperArticles(donnees.courses.filter(c => !c.coche));
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const groupesAAcheter = grouperArticles(getCoursesSemaine(cleSemaine).filter(c => !c.coche));
       if (!groupesAAcheter.length) return "";
       return groupesAAcheter.map(g => g.ids.length > 1 ? `${g.nom} (×${g.ids.length})` : g.nom).join("\n");
     }
@@ -580,7 +605,7 @@
       const btn = document.getElementById("btnCopierCourses");
       const texte = formaterListeTexte();
       if (!texte) {
-        alert("Aucun article à acheter dans la liste.");
+        alert("Aucun article à acheter dans la liste de cette semaine.");
         return;
       }
       const copieOk = await copierDansPressePapier(texte);
@@ -668,11 +693,15 @@
           ? "flex flex-col items-center gap-0.5 text-green-600 font-bold"
           : "flex flex-col items-center gap-0.5 text-slate-500 font-medium";
       });
+      afficherEnteteSemaine();
+      if (onglet === "planning") afficherPlanning();
+      if (onglet === "courses") afficherCourses();
     }
 
     function changerSemaine(delta) {
       decalageSemaine += delta;
       afficherPlanning();
+      afficherCourses();
     }
 
     function ouvrirModalRepas(jourIdx, moment) {
@@ -685,7 +714,9 @@
       document.getElementById("editPlatIngredients").value = repas.ingredients || "";
       document.getElementById("editPlatNote").value = repas.note || "";
 
-      afficherSuggestionsHistoriquePlats();
+      remplirSelectHistoriquePlats();
+      const selectHist = document.getElementById("selectHistoriquePlats");
+      if (selectHist) selectHist.value = "";
 
       const modal = document.getElementById("modalRepas");
       modal.classList.remove("hidden");
@@ -713,7 +744,7 @@
         donnees.planning[cleSemaine][cleSlot] = { nom, ingredients, note };
         enregistrerPlatDansHistorique(nom, ingredients, note);
         if (avecCourses && ingredients) {
-          ajouterIngredientsAuxCourses(ingredients, labelCreneau);
+          ajouterIngredientsAuxCourses(ingredients, labelCreneau, cleSemaine);
         }
       } else {
         donnees.planning[cleSemaine][cleSlot] = null;
@@ -752,7 +783,7 @@
           const repas = semaineData[`${idx}_${moment}`];
           if (repas && repas.ingredients) {
             const label = `${jour} ${moment === "midi" ? "Midi" : "Soir"} · ${repas.nom || "Repas"}`;
-            ajouterIngredientsAuxCourses(repas.ingredients, label);
+            ajouterIngredientsAuxCourses(repas.ingredients, label, cleSemaine);
             ajouts++;
           }
         });
@@ -774,11 +805,13 @@
       const nom = input.value.trim();
       if (!nom) return;
 
+      const cleSemaine = getCleSemaine(decalageSemaine);
       donnees.courses.push({
         id: Date.now() + Math.random(),
         nom,
         rayon,
         source: "Ajout manuel",
+        semaine: cleSemaine,
         coche: false
       });
       input.value = "";
@@ -798,14 +831,17 @@
     }
 
     async function supprimerCoches() {
-      const coches = donnees.courses.filter(c => c.coche);
-      if (coches.length === 0) return;
+      const cleSemaine = getCleSemaine(decalageSemaine);
+      const cochesSemaine = donnees.courses.filter(
+        c => (c.semaine || getCleSemaine(0)) === cleSemaine && c.coche
+      );
+      if (cochesSemaine.length === 0) return;
 
       if (!Array.isArray(donnees.historiqueCourses)) {
         donnees.historiqueCourses = [];
       }
 
-      coches.forEach(art => {
+      cochesSemaine.forEach(art => {
         donnees.historiqueCourses = donnees.historiqueCourses.filter(
           h => h.nom.toLowerCase() !== art.nom.toLowerCase()
         );
@@ -816,7 +852,9 @@
       });
 
       donnees.historiqueCourses = donnees.historiqueCourses.slice(0, 30);
-      donnees.courses = donnees.courses.filter(c => !c.coche);
+      donnees.courses = donnees.courses.filter(
+        c => !((c.semaine || getCleSemaine(0)) === cleSemaine && c.coche)
+      );
 
       afficherCourses();
       await enregistrerTout();
@@ -827,11 +865,13 @@
       const item = histo[idx];
       if (!item) return;
 
+      const cleSemaine = getCleSemaine(decalageSemaine);
       donnees.courses.push({
         id: Date.now() + Math.random(),
         nom: item.nom,
         rayon: item.rayon || devinerRayon(item.nom),
         source: "Historique",
+        semaine: cleSemaine,
         coche: false
       });
 
@@ -865,12 +905,26 @@
       modal.classList.remove("flex");
     }
 
+    function chargerBackupLocal(code) {
+      const backupLocal = localStorage.getItem("menuduo_backup_" + code);
+      if (backupLocal) {
+        try {
+          donnees = normaliserDonnees(JSON.parse(backupLocal));
+          return;
+        } catch (e) {}
+      }
+      donnees = normaliserDonnees({});
+    }
+
     function validerCodeFoyer() {
       const val = document.getElementById("inputCodeFoyer").value.trim().toUpperCase();
       if (!val) return;
       codeFoyer = val;
       localStorage.setItem("menuduo_code", codeFoyer);
       document.getElementById("badgeCodeFoyer").textContent = codeFoyer;
+      chargerBackupLocal(codeFoyer);
+      afficherPlanning();
+      afficherCourses();
       fermerModalFoyer();
       if (typeof window.reconnecterFirebase === "function") {
         window.reconnecterFirebase(codeFoyer);
@@ -934,7 +988,7 @@
       };
       enregistrerPlatDansHistorique(recette.titre, recette.ingredients.join(", "), recette.note);
       const labelCreneau = `${JOURS[jourIdx]} ${moment === "midi" ? "Midi" : "Soir"} · ${recette.titre}`;
-      ajouterIngredientsAuxCourses(recette.ingredients.join(", "), labelCreneau);
+      ajouterIngredientsAuxCourses(recette.ingredients.join(", "), labelCreneau, cleSemaine);
       afficherPlanning();
       afficherCourses();
       await enregistrerTout();
@@ -942,16 +996,7 @@
     }
 
     document.getElementById("badgeCodeFoyer").textContent = codeFoyer;
-    const backupLocal = localStorage.getItem("menuduo_backup_" + codeFoyer);
-    if (backupLocal) {
-      try {
-        const parsed = JSON.parse(backupLocal);
-        donnees.planning = parsed.planning || {};
-        donnees.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
-        donnees.historiqueCourses = Array.isArray(parsed.historiqueCourses) ? parsed.historiqueCourses : [];
-        donnees.historiquePlats = Array.isArray(parsed.historiquePlats) ? parsed.historiquePlats : [];
-      } catch (e) {}
-    }
+    chargerBackupLocal(codeFoyer);
     afficherPlanning();
     afficherCourses();
     genererIdees("tout");
@@ -1027,11 +1072,7 @@
       setStatutSync("wait", "Synchronisation...");
       unsubscribe = onSnapshot(doc(db, "foyers", code), (snap) => {
         if (snap.exists()) {
-          const d = snap.data();
-          donnees.planning = d.planning || {};
-          donnees.courses = Array.isArray(d.courses) ? d.courses : [];
-          donnees.historiqueCourses = Array.isArray(d.historiqueCourses) ? d.historiqueCourses : [];
-          donnees.historiquePlats = Array.isArray(d.historiquePlats) ? d.historiquePlats : [];
+          donnees = normaliserDonnees(snap.data());
           localStorage.setItem("menuduo_backup_" + code, JSON.stringify(donnees));
           afficherPlanning();
           afficherCourses();
