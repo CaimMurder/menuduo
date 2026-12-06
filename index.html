@@ -65,7 +65,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-lg leading-tight text-slate-900">MenuDuo</h1>
-            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">v1.5</span>
+            <span class="text-[10px] bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded font-mono">v1.6</span>
           </div>
           <div class="flex items-center gap-1.5 text-xs">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -191,10 +191,15 @@
 
   <!-- MODAL ÉDITION D'UN REPAS -->
   <div id="modalRepas" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 shadow-xl">
+    <div class="bg-white w-full max-w-md rounded-2xl p-4 space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center">
         <h3 id="modalRepasTitre" class="font-bold text-base">Modifier le repas</h3>
         <button type="button" onclick="fermerModalRepas()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <div id="zoneHistoriquePlats" class="hidden space-y-1.5 bg-amber-50/70 border border-amber-200/80 rounded-xl p-2.5">
+        <div class="text-[11px] font-bold text-amber-900 uppercase">💡 Vos plats enregistrés (cliquer pour remplir)</div>
+        <div id="listeHistoriquePlats" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
       </div>
 
       <div>
@@ -253,7 +258,7 @@
 
     let codeFoyer = localStorage.getItem("menuduo_code") || "DUO-4829";
     let decalageSemaine = 0;
-    let donnees = { planning: {}, courses: [], historiqueCourses: [] };
+    let donnees = { planning: {}, courses: [], historiqueCourses: [], historiquePlats: [] };
     let editionEnCours = null;
     let dernieresSuggestions = [];
     let sauvegardeDistanteFn = null;
@@ -289,6 +294,62 @@
       const dimanche = new Date(y, m - 1, d + 6);
       const opts = { day: "numeric", month: "short" };
       return `Du ${lundi.toLocaleDateString("fr-FR", opts)} au ${dimanche.toLocaleDateString("fr-FR", opts)}`;
+    }
+
+    function enregistrerPlatDansHistorique(nom, ingredients = "", note = "") {
+      const propreNom = (nom || "").trim();
+      if (!propreNom) return;
+
+      if (!Array.isArray(donnees.historiquePlats)) {
+        donnees.historiquePlats = [];
+      }
+
+      donnees.historiquePlats = donnees.historiquePlats.filter(
+        p => (p.nom || "").toLowerCase() !== propreNom.toLowerCase()
+      );
+
+      donnees.historiquePlats.unshift({
+        nom: propreNom,
+        ingredients: (ingredients || "").trim(),
+        note: (note || "").trim()
+      });
+
+      donnees.historiquePlats = donnees.historiquePlats.slice(0, 40);
+    }
+
+    function afficherSuggestionsHistoriquePlats() {
+      const zone = document.getElementById("zoneHistoriquePlats");
+      const liste = document.getElementById("listeHistoriquePlats");
+      if (!zone || !liste) return;
+
+      const plats = Array.isArray(donnees.historiquePlats) ? donnees.historiquePlats : [];
+      if (plats.length === 0) {
+        zone.classList.add("hidden");
+        liste.innerHTML = "";
+        return;
+      }
+
+      zone.classList.remove("hidden");
+      liste.innerHTML = "";
+
+      plats.forEach((plat, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => appliquerPlatHistorique(idx);
+        btn.className = "bg-white hover:bg-amber-100 text-slate-800 border border-amber-300/80 rounded-full px-2.5 py-1 text-xs font-medium transition active:scale-95";
+        btn.textContent = plat.nom;
+        liste.appendChild(btn);
+      });
+    }
+
+    function appliquerPlatHistorique(idx) {
+      const plats = Array.isArray(donnees.historiquePlats) ? donnees.historiquePlats : [];
+      const plat = plats[idx];
+      if (!plat) return;
+
+      document.getElementById("editPlatNom").value = plat.nom || "";
+      document.getElementById("editPlatIngredients").value = plat.ingredients || "";
+      document.getElementById("editPlatNote").value = plat.note || "";
     }
 
     function afficherPlanning() {
@@ -624,6 +685,8 @@
       document.getElementById("editPlatIngredients").value = repas.ingredients || "";
       document.getElementById("editPlatNote").value = repas.note || "";
 
+      afficherSuggestionsHistoriquePlats();
+
       const modal = document.getElementById("modalRepas");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -648,6 +711,7 @@
 
       if (nom) {
         donnees.planning[cleSemaine][cleSlot] = { nom, ingredients, note };
+        enregistrerPlatDansHistorique(nom, ingredients, note);
         if (avecCourses && ingredients) {
           ajouterIngredientsAuxCourses(ingredients, labelCreneau);
         }
@@ -868,6 +932,7 @@
         ingredients: recette.ingredients.join(", "),
         note: recette.note
       };
+      enregistrerPlatDansHistorique(recette.titre, recette.ingredients.join(", "), recette.note);
       const labelCreneau = `${JOURS[jourIdx]} ${moment === "midi" ? "Midi" : "Soir"} · ${recette.titre}`;
       ajouterIngredientsAuxCourses(recette.ingredients.join(", "), labelCreneau);
       afficherPlanning();
@@ -884,6 +949,7 @@
         donnees.planning = parsed.planning || {};
         donnees.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
         donnees.historiqueCourses = Array.isArray(parsed.historiqueCourses) ? parsed.historiqueCourses : [];
+        donnees.historiquePlats = Array.isArray(parsed.historiquePlats) ? parsed.historiquePlats : [];
       } catch (e) {}
     }
     afficherPlanning();
@@ -945,6 +1011,7 @@
           planning: dataObj.planning,
           courses: dataObj.courses,
           historiqueCourses: dataObj.historiqueCourses || [],
+          historiquePlats: dataObj.historiquePlats || [],
           updatedAt: Date.now()
         }, { merge: true });
         setStatutSync("ok", "Synchronisé en direct");
@@ -964,6 +1031,7 @@
           donnees.planning = d.planning || {};
           donnees.courses = Array.isArray(d.courses) ? d.courses : [];
           donnees.historiqueCourses = Array.isArray(d.historiqueCourses) ? d.historiqueCourses : [];
+          donnees.historiquePlats = Array.isArray(d.historiquePlats) ? d.historiquePlats : [];
           localStorage.setItem("menuduo_backup_" + code, JSON.stringify(donnees));
           afficherPlanning();
           afficherCourses();
