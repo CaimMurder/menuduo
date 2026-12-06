@@ -133,6 +133,7 @@
       </div>
 
       <div id="conteneurCourses" class="space-y-3"></div>
+      <div id="conteneurHistoriqueCourses"></div>
     </section>
 
     <section id="tab-ia" class="hidden space-y-4">
@@ -246,7 +247,7 @@
 
     let codeFoyer = localStorage.getItem("menuduo_code") || "DUO-4829";
     let decalageSemaine = 0;
-    let donnees = { planning: {}, courses: [] };
+    let donnees = { planning: {}, courses: [], historiqueCourses: [] };
     let editionEnCours = null;
     let dernieresSuggestions = [];
     let sauvegardeDistanteFn = null;
@@ -363,53 +364,86 @@
 
       if (donnees.courses.length === 0) {
         conteneur.innerHTML = `<div class="text-center text-sm text-slate-400 py-8 bg-white rounded-2xl border border-slate-200">Votre liste de courses partagée est vide.</div>`;
+      } else {
+        const rayons = ["Fruits & Légumes", "Frais", "Viandes & Poissons", "Épicerie", "Autre"];
+        conteneur.innerHTML = "";
+
+        rayons.forEach(rayon => {
+          const articles = donnees.courses.filter(c => c.rayon === rayon);
+          if (articles.length === 0) return;
+
+          const bloc = document.createElement("div");
+          bloc.className = "bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-1.5";
+          bloc.innerHTML = `<div class="text-xs font-bold text-slate-500 uppercase px-1">${rayon}</div>`;
+
+          articles.forEach(art => {
+            const ligne = document.createElement("div");
+            ligne.onclick = () => basculerArticle(art.id);
+            ligne.className = `flex items-center justify-between p-2 rounded-xl cursor-pointer ${art.coche ? "bg-slate-50 text-slate-400 line-through" : "hover:bg-green-50/50"}`;
+            ligne.innerHTML = `
+              <div class="flex items-center gap-2.5">
+                <input type="checkbox" ${art.coche ? "checked" : ""} class="w-4 h-4 accent-green-600 rounded" />
+                <span class="text-sm font-medium">${art.nom}</span>
+              </div>
+            `;
+            bloc.appendChild(ligne);
+          });
+
+          conteneur.appendChild(bloc);
+        });
+      }
+
+      afficherHistoriqueCourses();
+    }
+
+    function afficherHistoriqueCourses() {
+      const zone = document.getElementById("conteneurHistoriqueCourses");
+      if (!zone) return;
+
+      const histo = Array.isArray(donnees.historiqueCourses) ? donnees.historiqueCourses : [];
+      if (histo.length === 0) {
+        zone.innerHTML = "";
         return;
       }
 
-      const rayons = ["Fruits & Légumes", "Frais", "Viandes & Poissons", "Épicerie", "Autre"];
-      conteneur.innerHTML = "";
+      zone.innerHTML = `
+        <div class="bg-slate-100/80 rounded-2xl p-3 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-slate-500 uppercase">🕘 Déjà achetés (appuyer pour rajouter)</span>
+            <button type="button" onclick="viderHistoriqueCourses()" class="text-[11px] text-slate-400 hover:text-red-600">Tout effacer</button>
+          </div>
+          <div id="listeBadgesHistorique" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      `;
 
-      rayons.forEach(rayon => {
-        const articles = donnees.courses.filter(c => c.rayon === rayon);
-        if (articles.length === 0) return;
+      const listeBadges = document.getElementById("listeBadgesHistorique");
+      histo.forEach((item, idx) => {
+        const badge = document.createElement("div");
+        badge.className = "inline-flex items-center bg-white/80 border border-slate-200 rounded-full text-xs text-slate-400 overflow-hidden";
 
-        const bloc = document.createElement("div");
-        bloc.className = "bg-white rounded-2xl p-3 border border-slate-200 shadow-sm space-y-1.5";
-        bloc.innerHTML = `<div class="text-xs font-bold text-slate-500 uppercase px-1">${rayon}</div>`;
+        const btnAjout = document.createElement("button");
+        btnAjout.type = "button";
+        btnAjout.onclick = () => rajouterDepuisHistorique(idx);
+        btnAjout.className = "px-2.5 py-1 hover:text-green-700 hover:bg-green-50 transition flex items-center gap-1";
+        btnAjout.innerHTML = `<span>+</span><span>${item.nom}</span>`;
 
-        articles.forEach(art => {
-          const ligne = document.createElement("div");
-          ligne.onclick = () => basculerArticle(art.id);
-          ligne.className = `flex items-center justify-between p-2 rounded-xl cursor-pointer ${art.coche ? "bg-slate-50 text-slate-400 line-through" : "hover:bg-green-50/50"}`;
-          ligne.innerHTML = `
-            <div class="flex items-center gap-2.5">
-              <input type="checkbox" ${art.coche ? "checked" : ""} class="w-4 h-4 accent-green-600 rounded" />
-              <span class="text-sm font-medium">${art.nom}</span>
-            </div>
-          `;
-          bloc.appendChild(ligne);
-        });
+        const btnSuppr = document.createElement("button");
+        btnSuppr.type = "button";
+        btnSuppr.onclick = () => retirerDeHistorique(idx);
+        btnSuppr.title = "Retirer de l'historique";
+        btnSuppr.className = "pr-2 pl-1 py-1 text-slate-300 hover:text-red-500";
+        btnSuppr.textContent = "✕";
 
-        conteneur.appendChild(bloc);
+        badge.appendChild(btnAjout);
+        badge.appendChild(btnSuppr);
+        listeBadges.appendChild(badge);
       });
     }
 
     function formaterListeTexte() {
-      if (!donnees.courses.length) return "";
-      const rayons = ["Fruits & Légumes", "Frais", "Viandes & Poissons", "Épicerie", "Autre"];
-      const blocs = [`🛒 Liste de courses (${codeFoyer})`];
-
-      rayons.forEach(rayon => {
-        const articles = donnees.courses.filter(c => c.rayon === rayon);
-        if (articles.length > 0) {
-          blocs.push(`\n${rayon} :`);
-          articles.forEach(art => {
-            blocs.push(`${art.coche ? "☑" : "☐"} ${art.nom}`);
-          });
-        }
-      });
-
-      return blocs.join("\n");
+      const aAcheter = donnees.courses.filter(c => !c.coche);
+      if (!aAcheter.length) return "";
+      return aAcheter.map(art => art.nom).join("\n");
     }
 
     async function copierDansPressePapier(texte) {
@@ -440,7 +474,7 @@
       const btn = document.getElementById("btnCopierCourses");
       const texte = formaterListeTexte();
       if (!texte) {
-        alert("La liste de courses est vide.");
+        alert("Aucun article à acheter dans la liste.");
         return;
       }
       const copieOk = await copierDansPressePapier(texte);
@@ -633,7 +667,60 @@
     }
 
     async function supprimerCoches() {
+      const coches = donnees.courses.filter(c => c.coche);
+      if (coches.length === 0) return;
+
+      if (!Array.isArray(donnees.historiqueCourses)) {
+        donnees.historiqueCourses = [];
+      }
+
+      coches.forEach(art => {
+        donnees.historiqueCourses = donnees.historiqueCourses.filter(
+          h => h.nom.toLowerCase() !== art.nom.toLowerCase()
+        );
+        donnees.historiqueCourses.unshift({
+          nom: art.nom,
+          rayon: art.rayon || devinerRayon(art.nom)
+        });
+      });
+
+      donnees.historiqueCourses = donnees.historiqueCourses.slice(0, 30);
       donnees.courses = donnees.courses.filter(c => !c.coche);
+
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    async function rajouterDepuisHistorique(idx) {
+      const histo = Array.isArray(donnees.historiqueCourses) ? donnees.historiqueCourses : [];
+      const item = histo[idx];
+      if (!item) return;
+
+      const existe = donnees.courses.some(
+        c => c.nom.toLowerCase() === item.nom.toLowerCase() && !c.coche
+      );
+      if (!existe) {
+        donnees.courses.push({
+          id: Date.now() + Math.random(),
+          nom: item.nom,
+          rayon: item.rayon || devinerRayon(item.nom),
+          coche: false
+        });
+      }
+
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    async function retirerDeHistorique(idx) {
+      if (!Array.isArray(donnees.historiqueCourses)) return;
+      donnees.historiqueCourses.splice(idx, 1);
+      afficherCourses();
+      await enregistrerTout();
+    }
+
+    async function viderHistoriqueCourses() {
+      donnees.historiqueCourses = [];
       afficherCourses();
       await enregistrerTout();
     }
@@ -730,6 +817,7 @@
         const parsed = JSON.parse(backupLocal);
         donnees.planning = parsed.planning || {};
         donnees.courses = Array.isArray(parsed.courses) ? parsed.courses : [];
+        donnees.historiqueCourses = Array.isArray(parsed.historiqueCourses) ? parsed.historiqueCourses : [];
       } catch (e) {}
     }
     afficherPlanning();
@@ -790,6 +878,7 @@
         await setDoc(doc(db, "foyers", code), {
           planning: dataObj.planning,
           courses: dataObj.courses,
+          historiqueCourses: dataObj.historiqueCourses || [],
           updatedAt: Date.now()
         }, { merge: true });
         setStatutSync("ok", "Synchronisé en direct");
@@ -808,6 +897,7 @@
           const d = snap.data();
           donnees.planning = d.planning || {};
           donnees.courses = Array.isArray(d.courses) ? d.courses : [];
+          donnees.historiqueCourses = Array.isArray(d.historiqueCourses) ? d.historiqueCourses : [];
           localStorage.setItem("menuduo_backup_" + code, JSON.stringify(donnees));
           afficherPlanning();
           afficherCourses();
